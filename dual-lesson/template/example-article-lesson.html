@@ -1,0 +1,157 @@
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="agent" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;ctx&quot;, &quot;x&quot;: 120, &quot;y&quot;: 60, &quot;t&quot;: &quot;正确的上下文&quot;, &quot;s&quot;: &quot;CONTEXT.md&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 190}, {&quot;id&quot;: &quot;env&quot;, &quot;x&quot;: 120, &quot;y&quot;: 200, &quot;t&quot;: &quot;能执行任务的环境&quot;, &quot;s&quot;: &quot;测试 CLI / MCP / Skill&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 190}, {&quot;id&quot;: &quot;judge&quot;, &quot;x&quot;: 120, &quot;y&quot;: 340, &quot;t&quot;: &quot;判断结果的依据&quot;, &quot;s&quot;: &quot;业务契约 / 验收标准&quot;, &quot;c&quot;: &quot;amber&quot;, &quot;w&quot;: 190}, {&quot;id&quot;: &quot;agent&quot;, &quot;x&quot;: 390, &quot;y&quot;: 200, &quot;t&quot;: &quot;Agent&quot;, &quot;s&quot;: &quot;写代码、自测、修复&quot;}, {&quot;id&quot;: &quot;human&quot;, &quot;x&quot;: 610, &quot;y&quot;: 200, &quot;t&quot;: &quot;人&quot;, &quot;s&quot;: &quot;判断需求和核心逻辑&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 170}], &quot;edges&quot;: [{&quot;f&quot;: &quot;ctx&quot;, &quot;t&quot;: &quot;agent&quot;}, {&quot;f&quot;: &quot;env&quot;, &quot;t&quot;: &quot;agent&quot;}, {&quot;f&quot;: &quot;judge&quot;, &quot;t&quot;: &quot;agent&quot;}, {&quot;f&quot;: &quot;agent&quot;, &quot;t&quot;: &quot;human&quot;, &quot;l&quot;: &quot;小 MR&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">这篇文章讲什么？</span><h2>少写死工作流，多给 Agent 上下文、环境和判断依据</h2>
+  <p>模型能力增强后，一些原本被认为有用的约束和工作流（规定 Agent 每一步做什么的固定步骤），正在变成模型的噪声。</p>
+  <p class="key">作者对 Harness 的理解：正确的上下文 + 能执行任务的环境 + 判断结果的依据。</p>
+  <details class="more"><summary></summary><p>作者入职约两个月，做 Agent 开发，同时维护后端业务。工具分工：Codex + GPT-5.6 Sol 写代码；Astra 做规划；pi + DeepSeek V4 Flash 做简单需求；Claude 5 Fable 做对抗性审查和代码审查。</p></details>
+  <div class="src article">「背景」「五、一些总结和思考」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="b"><b>不少开发者用过的重 Skill（例：Superpowers）</b>围绕规格和测试驱动（TDD），用大量固定步骤约束模型的下一步</div><div class="a"><b>作者现在的做法</b>简单任务直接做；复杂任务再加规划、拆分和交叉审查</div></div>
+   <div class="pair"><div class="no"><b>弊端 1</b>Token 消耗快</div><div class="no"><b>弊端 2</b>上下文已经够了，模型仍沿着既定步骤继续执行</div></div>
+   <div class="pair"><div class="b"><b>原因</b>模型变强后，一些原本有用的约束变成噪声</div><div class="a"><b>例</b>OpenAI 发布 Astra 时写博客，介绍怎么清理不必要的 Skill 和系统提示词</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">为什么要换做法？</span><h2>模型变强后，写死的工作流变成噪声</h2>
+  <p>重 Skill 用固定步骤约束模型的下一步。</p>
+  <p class="key">步骤已经没必要时，模型仍可能照着走，浪费 Token。</p>
+  <div class="src article">「背景」；重 Skill 是不少开发者用过的做法</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="b"><b>第 1 讲：模型请求工具，程序执行，结果写回对话</b></div><div class="a"><b>本文</b>给这个循环接上查库表、查日志、跑真实业务的工具</div></div>
+   <div class="pair"><div class="b"><b>第 1 讲：错误写回对话，模型才能修正</b></div><div class="a"><b>本文</b>测试失败的证据交还给 Codex，修复后重测</div></div>
+   <div class="pair"><div class="b"><b>第 1 讲：对话列表越长，每次调用越贵</b></div><div class="a"><b>本文</b>handoff 把当前上下文整理成文件，方便在新会话中继续任务（例：从 Codex 交接给 Claude Code 或 pi agent）</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">和学过的内容怎么连？</span><h2>第 1 讲的智能体循环，在团队里这样用</h2>
+  <p>左边是第 1 讲的机制，右边是作者工作里对应的做法。</p>
+  <p class="key">原文给 handoff 的理由是在新会话中继续任务；「省调用成本」这个角度来自第 1 讲，是补充。</p>
+  <div class="src extra">衔接为补充；handoff 用途见原文「我常用的 Skill」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="grill" data-edge="grill>design" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;mat&quot;, &quot;x&quot;: 100, &quot;y&quot;: 80, &quot;t&quot;: &quot;零散材料 / 团队 Wiki + 代码&quot;, &quot;s&quot;: &quot;PRD·会议·聊天·反馈 · 帮 Agent 理解材料&quot;, &quot;w&quot;: 220}, {&quot;id&quot;: &quot;grill&quot;, &quot;x&quot;: 300, &quot;y&quot;: 165, &quot;t&quot;: &quot;Grill 追问&quot;, &quot;s&quot;: &quot;目标·边界·取舍&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 150}, {&quot;id&quot;: &quot;design&quot;, &quot;x&quot;: 480, &quot;y&quot;: 165, &quot;t&quot;: &quot;方案设计&quot;, &quot;s&quot;: &quot;Astra&quot;, &quot;c&quot;: &quot;amber&quot;, &quot;w&quot;: 130}, {&quot;id&quot;: &quot;adv&quot;, &quot;x&quot;: 650, &quot;y&quot;: 165, &quot;t&quot;: &quot;对抗性审查&quot;, &quot;s&quot;: &quot;Fable&quot;, &quot;c&quot;: &quot;red&quot;, &quot;w&quot;: 140}, {&quot;id&quot;: &quot;ctx&quot;, &quot;x&quot;: 650, &quot;y&quot;: 330, &quot;t&quot;: &quot;CONTEXT.md&quot;, &quot;s&quot;: &quot;问题·范围·决策·验收&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 190}], &quot;edges&quot;: [{&quot;f&quot;: &quot;mat&quot;, &quot;t&quot;: &quot;grill&quot;}, {&quot;f&quot;: &quot;mat&quot;, &quot;t&quot;: &quot;grill&quot;}, {&quot;f&quot;: &quot;grill&quot;, &quot;t&quot;: &quot;design&quot;}, {&quot;f&quot;: &quot;design&quot;, &quot;t&quot;: &quot;adv&quot;}, {&quot;f&quot;: &quot;adv&quot;, &quot;t&quot;: &quot;design&quot;, &quot;l&quot;: &quot;修订方案&quot;, &quot;route&quot;: &quot;top&quot;}, {&quot;f&quot;: &quot;adv&quot;, &quot;t&quot;: &quot;ctx&quot;, &quot;l&quot;: &quot;通过&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">需求对齐怎么做？</span><h2>追问到不改变方向为止，结论写进文件</h2>
+  <p>材料常常互相矛盾：PRD 没更新，会上补了限制，聊天里改了优先级。</p>
+  <p>作者自己对需求的理解，也可能包含一些没有说出来的假设。</p>
+  <p class="key">停止条件：剩下的问题不会显著改变实现方向和验收结果，就开始开发。</p>
+  <details class="more"><summary></summary><p>CONTEXT.md（对齐结论文件）记录问题、范围、关键决策和验收标准。后面实现和审查的 Agent 共享这份文件，不用重读全部对话。</p><p>作者不要求提前规划所有细节，否则对齐本身又会变成一套重的工作流。有些问题他当场答，有些要回头找产品确认。</p></details>
+  <div class="src article">「二、我的日常开发工作流」第 1–4 段及配图</div></div>
+</section>
+
+<section class="card full">
+  <div class="head-full"><span class="kicker">一个增量怎么走完全程？</span><h2>每个小增量都走一遍：对齐、实现、审查、端到端测试、小 MR</h2></div>
+  <div class="stage"><div class="sim" data-sim='{&quot;layout&quot;: &quot;wide&quot;, &quot;label&quot;: &quot;正常路径&quot;, &quot;note&quot;: &quot;失败分支是串起来的教学示例，不是原文的真实事故。&quot;, &quot;flow&quot;: {&quot;pad&quot;: 16, &quot;nodes&quot;: [{&quot;id&quot;: &quot;align&quot;, &quot;x&quot;: 70, &quot;y&quot;: 60, &quot;t&quot;: &quot;需求对齐 / 拆解增量&quot;, &quot;s&quot;: &quot;→ CONTEXT.md · Codex&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 220}, {&quot;id&quot;: &quot;impl&quot;, &quot;x&quot;: 380, &quot;y&quot;: 60, &quot;t&quot;: &quot;实现 + 自测&quot;, &quot;s&quot;: &quot;Codex&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 130}, {&quot;id&quot;: &quot;cross&quot;, &quot;x&quot;: 535, &quot;y&quot;: 60, &quot;t&quot;: &quot;交叉审查&quot;, &quot;s&quot;: &quot;Claude/Pi/Codex&quot;, &quot;c&quot;: &quot;amber&quot;, &quot;w&quot;: 140}, {&quot;id&quot;: &quot;e2e&quot;, &quot;x&quot;: 695, &quot;y&quot;: 60, &quot;t&quot;: &quot;端到端测试&quot;, &quot;s&quot;: &quot;当前增量&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 130}, {&quot;id&quot;: &quot;mr&quot;, &quot;x&quot;: 850, &quot;y&quot;: 60, &quot;t&quot;: &quot;人工审查&quot;, &quot;s&quot;: &quot;→ 小 MR&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 130}], &quot;edges&quot;: [{&quot;f&quot;: &quot;align&quot;, &quot;t&quot;: &quot;impl&quot;}, {&quot;f&quot;: &quot;impl&quot;, &quot;t&quot;: &quot;cross&quot;}, {&quot;f&quot;: &quot;cross&quot;, &quot;t&quot;: &quot;e2e&quot;}, {&quot;f&quot;: &quot;e2e&quot;, &quot;t&quot;: &quot;mr&quot;}, {&quot;f&quot;: &quot;cross&quot;, &quot;t&quot;: &quot;impl&quot;, &quot;l&quot;: &quot;审查发现问题 → Codex 修复&quot;, &quot;route&quot;: &quot;top&quot;, &quot;oa&quot;: -30, &quot;ob&quot;: 30, &quot;c&quot;: &quot;amber&quot;}, {&quot;f&quot;: &quot;e2e&quot;, &quot;t&quot;: &quot;impl&quot;, &quot;l&quot;: &quot;测试失败 → 定位、修复、重测&quot;, &quot;route&quot;: &quot;top&quot;, &quot;lane&quot;: 1, &quot;oa&quot;: 0, &quot;ob&quot;: -30, &quot;c&quot;: &quot;red&quot;}, {&quot;f&quot;: &quot;mr&quot;, &quot;t&quot;: &quot;align&quot;, &quot;l&quot;: &quot;下一个增量&quot;, &quot;route&quot;: &quot;bottom&quot;}]}, &quot;steps&quot;: [{&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;user&quot;, &quot;n&quot;: &quot;作者&quot;, &quot;t&quot;: &quot;用 Grill 和 Agent 对齐需求&quot;}, &quot;say&quot;: &quot;追问目标、边界和取舍。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Astra&quot;, &quot;t&quot;: &quot;方案设计&quot;}, &quot;say&quot;: &quot;Astra 做规划。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Fable&quot;, &quot;t&quot;: &quot;对抗性审查：通过&quot;}, &quot;say&quot;: &quot;没有找到能推翻核心假设的反例。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;n&quot;: &quot;文件&quot;, &quot;t&quot;: &quot;写入 CONTEXT.md&quot;}, &quot;say&quot;: &quot;结论沉淀成文件，后续 Agent 共享。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;拆出第 1 个可验收的小增量&quot;}, &quot;say&quot;: &quot;简单需求直接实现；复杂需求拆成可独立验收的 Issue。&quot;}, {&quot;act&quot;: &quot;impl&quot;, &quot;edge&quot;: &quot;align&gt;impl&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;实现，并先完成测试&quot;}, &quot;say&quot;: &quot;只有能独立推进的部分，才交给 subagent 在不同 worktree 并行，最后由主 Agent 负责集成。&quot;}, {&quot;act&quot;: &quot;cross&quot;, &quot;edge&quot;: &quot;impl&gt;cross&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Claude&quot;, &quot;t&quot;: &quot;交叉审查：没有发现问题&quot;}, &quot;say&quot;: &quot;按任务复杂度选择审查的 Agent。&quot;}, {&quot;act&quot;: &quot;e2e&quot;, &quot;edge&quot;: &quot;cross&gt;e2e&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;n&quot;: &quot;测试 CLI&quot;, &quot;t&quot;: &quot;真实入口执行 → 查库表和日志 → 对照验收标准：通过&quot;}, &quot;say&quot;: &quot;检查这个增量放进真实业务流程后是否成立。&quot;}, {&quot;act&quot;: &quot;mr&quot;, &quot;edge&quot;: &quot;e2e&gt;mr&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;user&quot;, &quot;n&quot;: &quot;作者&quot;, &quot;t&quot;: &quot;看测试结果和核心业务逻辑，提交小 MR&quot;}, &quot;say&quot;: &quot;作者不逐行读代码。前提是 MR 足够小。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;edge&quot;: &quot;mr&gt;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;sys&quot;, &quot;n&quot;: &quot;循环&quot;, &quot;t&quot;: &quot;下一个增量&quot;}, &quot;say&quot;: &quot;每个增量重复同一个循环。&quot;}], &quot;alts&quot;: [{&quot;label&quot;: &quot;分支 A：方案被对抗性审查推翻&quot;, &quot;steps&quot;: [{&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Astra&quot;, &quot;t&quot;: &quot;方案：用分布式锁防止重复请求&quot;}, &quot;say&quot;: &quot;示例取自原文的锁例子。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;err&quot;, &quot;n&quot;: &quot;Fable&quot;, &quot;t&quot;: &quot;反例：接口幂等能不能解决？锁服务挂了怎么办？&quot;}, &quot;say&quot;: &quot;对抗性审查攻击核心假设。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Astra&quot;, &quot;t&quot;: &quot;修订方案后再审查，通过；写 CONTEXT.md&quot;}, &quot;say&quot;: &quot;修订发生在对齐阶段，不进入实现。&quot;}, {&quot;act&quot;: &quot;align&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;按修订后的方案拆增量&quot;}, &quot;say&quot;: &quot;之后和正常路径相同。&quot;}]}, {&quot;label&quot;: &quot;分支 B：交叉审查发现问题&quot;, &quot;steps&quot;: [{&quot;act&quot;: &quot;impl&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;实现并自测：测试通过&quot;}, &quot;say&quot;: &quot;编码 Agent 认为可以交付。&quot;}, {&quot;act&quot;: &quot;cross&quot;, &quot;edge&quot;: &quot;impl&gt;cross&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;err&quot;, &quot;n&quot;: &quot;Claude&quot;, &quot;t&quot;: &quot;发现问题（示例：重试时状态变化没有保护）&quot;}, &quot;say&quot;: &quot;问题统一反馈给主编码 Agent。&quot;}, {&quot;act&quot;: &quot;impl&quot;, &quot;edge&quot;: &quot;cross&gt;impl&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;修复并重新验证&quot;}, &quot;say&quot;: &quot;沿外圈回到实现。&quot;}, {&quot;act&quot;: &quot;cross&quot;, &quot;edge&quot;: &quot;impl&gt;cross&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Claude&quot;, &quot;t&quot;: &quot;再次审查：通过&quot;}, &quot;say&quot;: &quot;进入端到端测试。&quot;}]}, {&quot;label&quot;: &quot;分支 C：端到端测试失败&quot;, &quot;steps&quot;: [{&quot;act&quot;: &quot;e2e&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;err&quot;, &quot;n&quot;: &quot;测试 CLI&quot;, &quot;t&quot;: &quot;落库结果和业务契约不符；日志和 Trace 给出失败位置&quot;}, &quot;say&quot;: &quot;预期来自业务契约，不来自系统返回。&quot;}, {&quot;act&quot;: &quot;impl&quot;, &quot;edge&quot;: &quot;e2e&gt;impl&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;n&quot;: &quot;Codex&quot;, &quot;t&quot;: &quot;定位、修复&quot;}, &quot;say&quot;: &quot;失败证据交还 Codex。&quot;}, {&quot;act&quot;: &quot;e2e&quot;, &quot;edge&quot;: &quot;cross&gt;e2e&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;n&quot;: &quot;测试 CLI&quot;, &quot;t&quot;: &quot;重测：通过，生成验收报告&quot;}, &quot;say&quot;: &quot;定位、修复、重测：通过。&quot;}]}]}'></div></div>
+<div class="src extra">教学示例；依据本页源码卡片。</div>
+</section>
+
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="check" data-edge="contract>check" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;cli&quot;, &quot;x&quot;: 90, &quot;y&quot;: 220, &quot;t&quot;: &quot;测试 CLI&quot;, &quot;s&quot;: &quot;环境检查·造数据&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 150}, {&quot;id&quot;: &quot;run&quot;, &quot;x&quot;: 270, &quot;y&quot;: 220, &quot;t&quot;: &quot;执行真实业务&quot;, &quot;s&quot;: &quot;浏览器 / API&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 150}, {&quot;id&quot;: &quot;evi&quot;, &quot;x&quot;: 450, &quot;y&quot;: 220, &quot;t&quot;: &quot;收集证据&quot;, &quot;s&quot;: &quot;库表·日志·Trace&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 150}, {&quot;id&quot;: &quot;check&quot;, &quot;x&quot;: 630, &quot;y&quot;: 220, &quot;t&quot;: &quot;对照预期&quot;, &quot;s&quot;: &quot;通过 → 验收报告&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 150}, {&quot;id&quot;: &quot;contract&quot;, &quot;x&quot;: 630, &quot;y&quot;: 70, &quot;t&quot;: &quot;业务契约&quot;, &quot;s&quot;: &quot;定义什么结果算对&quot;, &quot;c&quot;: &quot;amber&quot;, &quot;w&quot;: 170}], &quot;edges&quot;: [{&quot;f&quot;: &quot;cli&quot;, &quot;t&quot;: &quot;run&quot;}, {&quot;f&quot;: &quot;run&quot;, &quot;t&quot;: &quot;evi&quot;}, {&quot;f&quot;: &quot;evi&quot;, &quot;t&quot;: &quot;check&quot;}, {&quot;f&quot;: &quot;contract&quot;, &quot;t&quot;: &quot;check&quot;, &quot;l&quot;: &quot;预期&quot;}, {&quot;f&quot;: &quot;check&quot;, &quot;t&quot;: &quot;cli&quot;, &quot;l&quot;: &quot;失败：定位、修复、重测&quot;, &quot;route&quot;: &quot;bottom&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">端到端测试为什么能拦住问题？</span><h2>Agent 从真实入口跑到结果，自己找证据</h2>
+  <p>测试写得多，上线仍会出错；缺的是让 Agent 在自测阶段跑真实环境。</p>
+  <p class="key">Agent 能查库表、查日志，也能连接机器排查问题。</p>
+  <details class="more"><summary></summary><ul><li>被测产品本身是 Agent 时，流程跑通还不够，还要检查答案质量（Agent Eval，原文点到为止）。</li><li>四件事：一键起测试环境、造数据、明确账号权限、可清理重置；用浏览器、API 或 CLI 跑真实流程；只读数据库 MCP 查落库，日志 Skill 和 Trace 查链路；稳定操作写成脚本，入口和排障写成 Skill。</li><li>能工具化的做成 MCP 或 CLI，可复用的步骤写成 Skill，最后统一成一个测试 CLI。</li><li>浏览器自动化：作者推荐 ego lite，配 pi + DeepSeek V4 Flash。</li></ul></details>
+  <div class="src article">「三、怎么构建 Agent 友好的端到端测试」及配图</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="row user"><span class="i">1</span><span class="r">方向选错?</span><span class="t">第一性原理：重新问这个问题该怎么解</span></div>
+   <div class="row user"><span class="i">2</span><span class="r">找反例</span><span class="t">对抗性审查：优先找能推翻核心假设的反例</span></div>
+   <div class="row user"><span class="i">3</span><span class="r">收益从哪来?</span><span class="t">消融实验：用对照组合判断收益来源</span></div>
+   <div class="row user"><span class="i">4</span><span class="r">越来越复杂</span><span class="t">奥卡姆剃刀：删除所有非必要机制</span></div>
+   <div class="row user"><span class="i">5</span><span class="r">职责混乱</span><span class="t">高内聚、低耦合：检查职责和边界</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">一句短 Prompt 为什么有用？</span><h2>说出方法名，模型就按学过的做法分析</h2>
+  <p>这些方法在论文、代码和设计文档里高度标准化，模型训练时见过很多。</p>
+  <p class="key">一句组合 Prompt 指定五个动作：重新定义问题；攻击假设；验证贡献；删除复杂度；整理系统边界。</p>
+  <details class="more"><summary></summary><p>作者的组合句：「从第一性原理重新分析，对当前方案做对抗性审查；核心机制必须通过消融实验验证；方案遵循奥卡姆剃刀，代码保持高内聚、低耦合。」</p><p>作者原话：它们不是魔法咒语。说出方法名之后，还要补上当前任务真正必要的约束。</p></details>
+  <div class="src article">「我常用的 Prompt」及配图</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="bars" data-bars='{"unit":"ms","items":[{"l":"Baseline","v":800},{"l":"只加索引","v":120,"c":"blue","note":"原文：只加索引就从 800ms 降到 120ms"},{"l":"索引 + 缓存","v":null},{"l":"三项全加","v":100,"note":"索引 + Redis 缓存 + 批量查询"}],"caption":"原文用「比如」举例，结果写的是「最后可能发现」。数字不是实测报告。"}'></div></div>
+  <div class="say"><span class="kicker">实例：消融实验怎么用？</span><h2>系统变快了，不代表每项改动都有用</h2>
+  <p>模型从 Baseline 起，比较逐步叠加的组合：只加索引、索引 + 缓存、三项全加。</p>
+  <p>原文的例子：最后可能发现，剩下两个复杂方案只贡献了 20ms。</p>
+  <p class="key">这样能看清哪些代码值得保留，哪些复杂度可能没有必要。</p>
+  <div class="src article">「消融实验」一段</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="no"><b>普通问法</b>帮我看看这个技术方案有没有问题。</div><div class="yes"><b>换成</b>对这个方案做一次对抗性审查，优先寻找能推翻核心假设的反例。</div></div>
+   <div class="pair"><div class="b"><b>方案：引入分布式锁，解决重复请求</b>普通问法 → 模型讨论锁的超时时间怎么设</div><div class="a"><b>对抗性审查 → 模型追问</b>重复请求真的需要互斥吗？接口幂等能不能解决？锁服务挂了怎么办？锁过期了业务没执行完怎么办？</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">实例：换一句话，模型关注什么？</span><h2>让模型推翻方案，而不是替方案找理由</h2>
+  <p>普通问法让模型在方案内部调细节。</p>
+  <p>对抗性审查让模型先找能推翻核心假设的反例。</p>
+  <p class="key">作者说这类 Prompt 特别适合方案评审和代码审查。</p>
+  <details class="more"><summary></summary><p>同类方法：奥卡姆剃刀。例：Agent 设计了「Kafka + Redis + 分布式锁 + 状态机 + 定时补偿」，用奥卡姆剃刀重审后，它很多时候会发现单库写入时一个事务加唯一索引就够了。</p><p>作者常用 ponytail Skill 清理过度设计，因为 GPT-5.6 Sol 很多时候会过度设计。</p></details>
+  <div class="src article">「对抗性审查」「奥卡姆剃刀」「我常用的 Skill」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="head">作者要避开的旧问题</div>
+   <div class="row developer"><span class="i">—</span><span class="r">见前文</span><span class="t">重 Skill 走不必要的步骤（第 2 张）；测试写很多，上线仍出错（第 6 张）</span></div>
+   <div class="head">用这套做法时仍会犯的错</div>
+   <div class="row bad"><span class="i">1</span><span class="r">过度设计</span><span class="t">模型很容易为了「完整」而过度设计</span></div>
+   <div class="row bad"><span class="i">2</span><span class="r">以系统返回为准</span><span class="t">结果看似合理，实际不符合需求</span></div>
+   <div class="row bad"><span class="i">3</span><span class="r">只数通过数</span><span class="t">审查时只看通过了多少，不看测试是否验证了需求关心的事</span></div>
+   <div class="head">作者承认仍在的限制</div>
+   <div class="row bad"><span class="i">4</span><span class="r">一起误解</span><span class="t">验收标准本身错了：代码和测试互相对得上，但一起误解了需求</span></div>
+   <div class="row bad"><span class="i">5</span><span class="r">场景有限</span><span class="t">端到端测试只覆盖选定环境和场景；生产环境里的流量、并发和数据分布，仍然可能带来新的问题</span></div>
+   <div class="row bad"><span class="i">6</span><span class="r">审查速度</span><span class="t">人的审查速度是瓶颈</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">旧问题、仍会犯的错、仍在的限制</span><h2>工具能取证，但「什么算对」要由业务契约来定</h2>
+  <p>「以系统返回为准」和「代码和测试一起误解需求」都说明：测试和代码一致，不等于符合需求。</p>
+  <p class="key">验收标准仍然要由人给出。</p>
+  <div class="src article">「背景」「三」「四」「五」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="b"><b>放弃</b>逐行阅读所有生成的代码</div><div class="a"><b>换来</b>只看测试结果和核心业务逻辑</div></div>
+   <div class="pair"><div class="b"><b>前提 1：小 MR</b>每次要理解和判断的改动保持可控</div><div class="a"><b>前提 2：端到端测试</b>逐步验证完整业务路径</div></div>
+   <div class="pair"><div class="b"><b>重点看</b>权限、状态变化、并发、重试、数据一致性、迁移和回滚</div><div class="a"><b>少看</b>模式稳定的 CRUD（作者现在已经不看）</div></div>
+   <div class="pair"><div class="b"><b>新增的抽象和机制</b>让 AI 用奥卡姆剃刀再审一遍</div><div class="a"><b>问三件事</b>真的有必要吗？有没有更简单的实现？是否为局部问题引入了过多复杂度？</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">作者做了什么取舍？</span><h2>不逐行读代码，靠小 MR 和端到端测试换来</h2>
+  <p>审查顺序：先看验收标准，再看端到端测试结果，最后沿业务路径看高风险部分。</p>
+  <p class="key">代价：开发者仍要对业务需求负责，高风险部分必须亲自看。</p>
+  <details class="more"><summary></summary><p>原文：业务需求的第一责任人仍然是开发者。如果不做审查，在大型系统里很容易出问题。作者的说法：你也不希望半夜被叫起来 On-call，最后发现是 AI 写的代码出了问题。</p></details>
+  <div class="src article">「二」末段、「四、怎么 Review AI 写的代码」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="shift" data-edge="shift>human" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;agents&quot;, &quot;x&quot;: 110, &quot;y&quot;: 90, &quot;t&quot;: &quot;Agent&quot;, &quot;s&quot;: &quot;可同时推进多个任务&quot;, &quot;c&quot;: &quot;green&quot;, &quot;w&quot;: 180}, {&quot;id&quot;: &quot;queue&quot;, &quot;x&quot;: 360, &quot;y&quot;: 90, &quot;t&quot;: &quot;待审代码&quot;, &quot;s&quot;: &quot;只让它多写就会积压&quot;, &quot;c&quot;: &quot;red&quot;, &quot;w&quot;: 180}, {&quot;id&quot;: &quot;human&quot;, &quot;x&quot;: 610, &quot;y&quot;: 90, &quot;t&quot;: &quot;人工审查&quot;, &quot;s&quot;: &quot;速度不会成倍增加&quot;, &quot;c&quot;: &quot;red&quot;, &quot;w&quot;: 170}, {&quot;id&quot;: &quot;shift&quot;, &quot;x&quot;: 360, &quot;y&quot;: 290, &quot;t&quot;: &quot;问题前移&quot;, &quot;s&quot;: &quot;类型检查·测试·业务断言&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 220}], &quot;edges&quot;: [{&quot;f&quot;: &quot;agents&quot;, &quot;t&quot;: &quot;queue&quot;}, {&quot;f&quot;: &quot;queue&quot;, &quot;t&quot;: &quot;human&quot;}, {&quot;f&quot;: &quot;agents&quot;, &quot;t&quot;: &quot;shift&quot;, &quot;l&quot;: &quot;自己发现、自己修&quot;}, {&quot;f&quot;: &quot;shift&quot;, &quot;t&quot;: &quot;human&quot;, &quot;l&quot;: &quot;只剩需要人判断的&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">深入一层：下一步改哪里？</span><h2>下一步该提速的是审查，不是写代码</h2>
+  <p>Agent 可同时推进多个任务；只让它多写，待审代码会积压。</p>
+  <p>作者接下来想改进的：让重复问题在交到他手里之前，就被发现和修复。</p>
+  <p class="key">工作流要定期做减法：Astra 更新后，作者删了 AGENTS.md 里过严的约束。</p>
+  <details class="more"><summary></summary><p>这是作者的下一步目标，不是已经做到的结果。人只集中判断：需求有没有理解对、关键业务逻辑是否成立、还有哪些风险没验证。</p><p>MR 多时可以建 Review Bot，把 Git 变更和预设的审查步骤结合起来。它的价值看能否减少有效问题的遗漏和人工负担，不看它评论了多少条。</p></details>
+  <div class="src article">「四」第 4 条、「五、一些总结和思考」</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="row result"><span class="i">1</span><span class="r">沉淀</span><span class="t">一个步骤重复超过三次，就让 Codex 整理成 Skill</span></div>
+   <div class="row result"><span class="i">2</span><span class="r">复用</span><span class="t">自测里反复做的操作整理成 CLI、脚本和 Skill，交给同事复用</span></div>
+   <div class="row assistant"><span class="i">3</span><span class="r">学习</span><span class="t">AI 减少了亲自踩坑的机会；每天留一部分时间学习和复盘</span></div>
+   <div class="row user new"><span class="i">4</span><span class="r">第一步</span><span class="t">挑一条最常做的自测路径，让 Agent 独立跑通、保留证据，再把有效步骤沉淀下来</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">读完先做什么？</span><h2>先挑一条自测路径，让 Agent 跑通留证据</h2>
+  <p>作者把有效的步骤一点点沉淀成 Skill 和 CLI。</p>
+  <p class="key">第一步：挑一条最常做的自测路径，让 Agent 独立跑通、保留证据。</p>
+  <details class="more"><summary></summary><p>作者也提醒：有些经验原本要经历问题、排查原因才能获得，现在可能变成 AI 的一句「我错了，现在修改一下」。所以他每天留出一部分时间学习和复盘。</p></details>
+  <div class="src article">「我常用的 Skill」第 7 条、「五」末段</div></div>
+</section>
+
+<section class="card full">
+  <div class="head-full"><span class="kicker">小测</span><h2>用 6 个新场景检查你会不会用</h2></div>
+  <div class="stage"><div class="quiz" data-quiz='[{&quot;q&quot;: &quot;同事让 Agent 设计了「消息队列 + 缓存 + 定时任务」来同步两张表。你只能加一句话，按原文最合适的是？&quot;, &quot;opts&quot;: [&quot;用奥卡姆剃刀重新审查，在满足需求的前提下删除所有非必要机制&quot;, &quot;再详细写一遍每一步该怎么做&quot;, &quot;让它把每个组件的配置写完整&quot;], &quot;a&quot;: 0, &quot;why&quot;: &quot;误区：工作流越完整越好。方案越来越复杂时，用奥卡姆剃刀删机制。&quot;, &quot;back&quot;: 9}, {&quot;q&quot;: &quot;一次改了三处，接口快了很多。要判断三处是否都值得保留，该让模型做什么？&quot;, &quot;opts&quot;: [&quot;对抗性审查&quot;, &quot;消融实验：从 Baseline 起比较不同组合&quot;, &quot;高内聚、低耦合&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;不清楚哪个机制产生收益时，用消融实验。&quot;, &quot;back&quot;: 8}, {&quot;q&quot;: &quot;需求对齐时还剩 5 个问题，但都不影响实现方向和验收结果。按原文应该？&quot;, &quot;opts&quot;: [&quot;全部问清再开发&quot;, &quot;交给 Agent 自己猜&quot;, &quot;开始开发，结论写进 CONTEXT.md&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;作者的停止条件：剩下的问题不会显著改变方向和验收结果。&quot;, &quot;back&quot;: 4}, {&quot;q&quot;: &quot;端到端测试里，Agent 查库看到订单状态是「已关闭」，就判定通过。问题在哪？&quot;, &quot;opts&quot;: [&quot;预期结果必须来自业务契约，不能以系统返回为准&quot;, &quot;应该再查一遍日志&quot;, &quot;没有问题&quot;], &quot;a&quot;: 0, &quot;why&quot;: &quot;误区：系统返回什么，什么就是对的。工具获取证据，不定义正确答案。&quot;, &quot;back&quot;: 10}, {&quot;q&quot;: &quot;全部测试通过，覆盖率很高。按原文，还要先确认什么？&quot;, &quot;opts&quot;: [&quot;测试数量是否够多&quot;, &quot;验收标准对不对，测试是否验证了需求真正关心的事&quot;, &quot;代码风格是否统一&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;误区：测试全通过就可以上线。代码和测试可能一起误解需求。&quot;, &quot;back&quot;: 11}, {&quot;q&quot;: &quot;你开了 4 个 Agent 并行，一周后待审 MR 堆成山。按原文，下一步最该改什么？&quot;, &quot;opts&quot;: [&quot;再加 2 个 Agent&quot;, &quot;把多个 MR 合成一个大 MR&quot;, &quot;让类型检查、测试和业务断言在交给你之前发现并修掉问题&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;瓶颈是人的审查速度，要把问题前移。&quot;, &quot;back&quot;: 12}]'></div></div>
+<div class="src extra">教学示例；依据本页源码卡片。</div>
+</section>

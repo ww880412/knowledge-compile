@@ -1,0 +1,176 @@
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="inner" data-edge="inner>llm" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;user&quot;, &quot;x&quot;: 100, &quot;y&quot;: 80, &quot;t&quot;: &quot;你&quot;, &quot;s&quot;: &quot;在终端输入&quot;, &quot;c&quot;: &quot;blue&quot;}, {&quot;id&quot;: &quot;outer&quot;, &quot;x&quot;: 100, &quot;y&quot;: 250, &quot;t&quot;: &quot;外层循环&quot;, &quot;s&quot;: &quot;读一句输入&quot;}, {&quot;id&quot;: &quot;inner&quot;, &quot;x&quot;: 340, &quot;y&quot;: 250, &quot;t&quot;: &quot;内层循环&quot;, &quot;s&quot;: &quot;直到没有工具调用&quot;}, {&quot;id&quot;: &quot;llm&quot;, &quot;x&quot;: 600, &quot;y&quot;: 70, &quot;t&quot;: &quot;大模型&quot;, &quot;s&quot;: &quot;只输出文字&quot;, &quot;c&quot;: &quot;amber&quot;}, {&quot;id&quot;: &quot;tool&quot;, &quot;x&quot;: 600, &quot;y&quot;: 420, &quot;t&quot;: &quot;3 个工具&quot;, &quot;s&quot;: &quot;在本机执行&quot;, &quot;c&quot;: &quot;green&quot;}], &quot;edges&quot;: [{&quot;f&quot;: &quot;user&quot;, &quot;t&quot;: &quot;outer&quot;, &quot;l&quot;: &quot;一句任务&quot;}, {&quot;f&quot;: &quot;outer&quot;, &quot;t&quot;: &quot;inner&quot;}, {&quot;f&quot;: &quot;inner&quot;, &quot;t&quot;: &quot;llm&quot;, &quot;l&quot;: &quot;整个对话列表&quot;, &quot;bend&quot;: -40}, {&quot;f&quot;: &quot;llm&quot;, &quot;t&quot;: &quot;inner&quot;, &quot;l&quot;: &quot;tool: 一行&quot;, &quot;bend&quot;: -40}, {&quot;f&quot;: &quot;inner&quot;, &quot;t&quot;: &quot;tool&quot;, &quot;l&quot;: &quot;执行&quot;, &quot;bend&quot;: -40}, {&quot;f&quot;: &quot;tool&quot;, &quot;t&quot;: &quot;inner&quot;, &quot;l&quot;: &quot;tool_result&quot;, &quot;bend&quot;: -40}]}'></svg></div>
+  <div class="say"><span class="kicker">这一讲讲什么？</span><h2>编程智能体 = 两层循环 + 一个对话列表</h2>
+  <p class="key">外层循环读你的一句话。内层循环反复问模型、执行工具，直到模型不再要工具。</p>
+  <p>所有状态只存在一个地方：<code>conversation</code> 列表。</p>
+  <details class="more"><summary></summary><p>官方实现约 200 行 Python，只有 3 个工具：<code>read_file</code>、<code>list_files</code>、<code>edit_file</code>。课件标题就是「How to Build Claude Code in 200 Lines of Code」。</p></details>
+  <div class="src official">课件第 104–110 页；coding_agent_from_scratch.py:147–188</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="client" data-edge="client>pc" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;llm&quot;, &quot;x&quot;: 330, &quot;y&quot;: 80, &quot;t&quot;: &quot;大模型&quot;, &quot;s&quot;: &quot;输入文字 → 输出文字&quot;, &quot;c&quot;: &quot;amber&quot;}, {&quot;id&quot;: &quot;client&quot;, &quot;x&quot;: 330, &quot;y&quot;: 230, &quot;t&quot;: &quot;客户端程序&quot;, &quot;s&quot;: &quot;Cursor / Claude Code / 本课代码&quot;, &quot;c&quot;: &quot;blue&quot;, &quot;w&quot;: 260}, {&quot;id&quot;: &quot;pc&quot;, &quot;x&quot;: 330, &quot;y&quot;: 370, &quot;t&quot;: &quot;你的电脑&quot;, &quot;s&quot;: &quot;文件系统&quot;, &quot;c&quot;: &quot;green&quot;}], &quot;edges&quot;: [{&quot;f&quot;: &quot;llm&quot;, &quot;t&quot;: &quot;client&quot;, &quot;l&quot;: &quot;一段文字&quot;, &quot;bend&quot;: -30}, {&quot;f&quot;: &quot;client&quot;, &quot;t&quot;: &quot;llm&quot;, &quot;l&quot;: &quot;对话列表&quot;, &quot;bend&quot;: -30}, {&quot;f&quot;: &quot;client&quot;, &quot;t&quot;: &quot;pc&quot;, &quot;l&quot;: &quot;读 / 改文件&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">为什么需要循环？</span><h2>模型碰不到你的电脑，客户端替它动手</h2>
+  <p class="key">模型只把文字变成文字。它不能打开文件。</p>
+  <p>客户端在模型外（off-LLM）执行工具，再把结果写回对话。</p>
+  <details class="more"><summary></summary><p>课件原话：用户和客户端（Windsurf、Cursor、Claude Code）交互，客户端和底层大模型跑一个循环。大模型有时发出工具调用，由客户端在模型外执行。</p><p>所以「模型调用工具」这个说法不准确：模型只<b>请求</b>，程序才<b>执行</b>。</p></details>
+  <div class="src official">课件第 110 页</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="b"><b>你看到的（Cursor / Claude Code）</b>「我先看一下 hello.py」→ 文件内容出现 →「已修改」</div><div class="a"><b>底下发生的</b>模型回复 <code>tool: read_file(...)</code> → 程序读文件 → 结果追加进对话 → 再问模型</div></div>
+   <div class="pair"><div class="b"><b>你看到的</b>智能体「记得」刚才读过的文件</div><div class="a"><b>底下发生的</b>文件内容就在对话列表里，每次调用都整个发给模型</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">和你已有的经验怎么连起来？</span><h2>你用过的 AI 编程工具，骨架就是这个循环</h2>
+  <p>左边是界面上的现象，右边是本课代码里对应的机制。</p>
+  <p>后面几讲讲的上下文管理，管的就是这个列表。</p>
+  <div class="src extra">衔接说明；循环结构来自课件第 110 页</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><pre>SYSTEM_PROMPT = <span class="s">"""
+You are a helpful coding assistant ...
+{tool_list_str}
+</span><span class="hl"><span class="s">When you want to use a tool reply with exactly one line
+in the format: 'tool: TOOL_NAME({{JSON_ARGS}})' and nothing else.</span></span><span class="s">After receiving a tool_result(...) message, continue the task.
+If no tool is needed, respond normally."""</span>
+
+<span class="k">def</span> <span class="f">get_tool_str_representation</span>(tool_name):
+    tool = TOOL_REGISTRY[tool_name]
+<span class="hl">    <span class="k">return</span> f<span class="s">"Name: {tool_name} Description: {tool.__doc__}
+            Signature: {inspect.signature(tool)}"</span></span></pre></div>
+  <div class="say"><span class="kicker">模型怎么知道有哪些工具？</span><h2>工具说明写进系统提示词，模型只能靠读它</h2>
+  <p class="key">程序用 <code>inspect</code> 取出每个函数的 docstring 和参数签名，拼进提示词。</p>
+  <p>提示词还规定了回复格式：一行 <code>tool: 名字(JSON)</code>。</p>
+  <details class="more"><summary></summary><ul><li>这条提示词放在对话列表第 0 条，角色是 <code>developer</code>（:148–151）。</li><li>docstring 写错，模型就会用错工具。函数注释在这里就是给模型看的说明书。</li><li><code>{{JSON_ARGS}}</code> 的双括号是 Python <code>format</code> 的转义，模型实际看到 <code>{JSON_ARGS}</code>。</li></ul></details>
+  <div class="src official">coding_agent_from_scratch.py:13–22, 102–115；课件第 116 页</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><pre><span class="k">def</span> <span class="f">extract_tool_invocations</span>(text):
+    invocations = []
+    <span class="k">for</span> raw_line <span class="k">in</span> text.<span class="f">splitlines</span>():
+        line = raw_line.<span class="f">strip</span>()
+<span class="hl">        <span class="k">if not</span> line.<span class="f">startswith</span>(<span class="s">"tool:"</span>): <span class="k">continue</span></span>        <span class="k">try</span>:
+            after = line[<span class="f">len</span>(<span class="s">"tool:"</span>):].<span class="f">strip</span>()
+<span class="hl">            name, rest = after.<span class="f">split</span>(<span class="s">"("</span>, 1)</span><span class="hl">            args, _ = json.<span class="f">JSONDecoder</span>().<span class="f">raw_decode</span>(rest)</span>            invocations.<span class="f">append</span>((name.<span class="f">strip</span>(), args))
+        <span class="k">except</span> Exception:
+            <span class="k">continue</span>   <span class="c"># 格式坏了：静默跳过</span>
+    <span class="k">return</span> invocations</pre></div>
+  <div class="say"><span class="kicker">程序怎么从文字里认出工具调用？</span><h2>逐行找 <code>tool:</code> 开头，切出名字，再解析 JSON</h2>
+  <p class="key">例：<code>tool: read_file({"filename":"hello.py"})</code> → 名字 <code>read_file</code>，参数是一个字典。</p>
+  <p>解析失败的行被静默跳过，不报错。</p>
+  <details class="more"><summary></summary><ul><li><code>raw_decode</code> 只解析开头的一个 JSON 对象，返回对象和结束位置。所以结尾的 <code>)</code> 不影响解析。</li><li>一次回复可以有多行 <code>tool:</code>，每一行都会被执行（:176 的 for 循环）。</li><li>返回空列表 = 没有工具调用 = 内层循环结束。这就是循环的停止条件。</li></ul></details>
+  <div class="src official">coding_agent_from_scratch.py:117–137</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><pre><span class="k">while</span> <span class="k">True</span>:                              <span class="c"># 外层：一轮 = 你说一句</span>
+    user_msg = <span class="f">input</span>(<span class="s">"You: "</span>)
+    conversation.<span class="f">append</span>({<span class="s">"role"</span>: <span class="s">"user"</span>, ...})
+    <span class="k">while</span> <span class="k">True</span>:                          <span class="c"># 内层：一轮 = 问一次模型</span>
+        assistant_resp = <span class="f">execute_llm_call</span>(conversation)
+        tool_invocations = <span class="f">extract_tool_invocations</span>(assistant_resp)
+<span class="hl">        <span class="k">if not</span> tool_invocations:            <span class="c"># 停止条件</span></span>            conversation.<span class="f">append</span>({<span class="s">"role"</span>: <span class="s">"assistant"</span>, ...})
+            <span class="k">break</span>
+        conversation.<span class="f">append</span>({<span class="s">"role"</span>: <span class="s">"assistant"</span>, ...})
+        <span class="k">for</span> name, args <span class="k">in</span> tool_invocations:
+            resp = TOOL_REGISTRY[name](...)
+<span class="hl">            conversation.<span class="f">append</span>({<span class="s">"role"</span>: <span class="s">"user"</span>,</span><span class="hl">                <span class="s">"content"</span>: f<span class="s">"tool_result({json.dumps(resp)})"</span>})</span></pre></div>
+  <div class="say"><span class="kicker">循环到底怎么转？</span><h2>内层循环不停，直到模型的回复里没有工具调用</h2>
+  <p class="key">每次问模型，都把<b>整个</b>对话列表发过去。</p>
+  <p>工具结果用 <code>user</code> 角色追加，内容包在 <code>tool_result(...)</code> 里。</p>
+  <details class="more"><summary></summary><ul><li>为什么用 <code>user</code> 角色：本课不用 API 自带的工具调用功能，结果只能伪装成一条普通消息。系统提示词告诉模型：看到 <code>tool_result(...)</code> 就继续任务。</li><li>内层循环没有轮数上限。模型一直要工具，程序就一直跑（补充：代码里没有上限）。</li></ul></details>
+  <div class="src official">coding_agent_from_scratch.py:147–188</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="row developer"><span class="i">0</span><span class="r">developer</span><span class="t">系统提示词 + 3 个工具说明</span></div>
+   <div class="row user"><span class="i">1</span><span class="r">user</span><span class="t">把 hello.py 里的 Hello 改成 Hi</span></div>
+   <div class="row assistant"><span class="i">2</span><span class="r">assistant</span><span class="t">tool: read_file({"filename":"hello.py"})</span></div>
+   <div class="row result"><span class="i">3</span><span class="r">user</span><span class="t">tool_result({"file_path": "/work/hello.py", "content": "print(\"Hello\")\n"})</span></div>
+   <div class="row assistant"><span class="i">4</span><span class="r">assistant</span><span class="t">tool: edit_file({"path":"hello.py","old_str":"Hello","new_str":"Hi"})</span></div>
+   <div class="row result new"><span class="i">5</span><span class="r">user</span><span class="t">tool_result({"path": "/work/hello.py", "action": "edited"})</span></div>
+   <div class="row assistant new"><span class="i">6</span><span class="r">assistant</span><span class="t">已把 Hello 改成 Hi。</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">一次真实运行里，列表怎么变？</span><h2>一句任务，对话列表从 1 条长到 7 条</h2>
+  <p class="key">第 2、4 条是模型请求，第 3、5 条是工具结果。第 6 条没有 <code>tool:</code>，内层循环 break。</p>
+  <p>注意参数名：<code>read_file</code> 用 <code>filename</code>，另外两个用 <code>path</code>。</p>
+  <details class="more"><summary></summary><p>返回值格式和代码一致：<code>read_file</code> 返回 <code>file_path</code> + <code>content</code>（:44–47），<code>edit_file</code> 返回 <code>path</code> + <code>action</code>（:91–94）。</p><p>路径 <code>/work</code> 和模型的回复文字是示例数据，用来演示格式。</p></details>
+  <div class="src extra">运行数据为示例；消息格式来自 coding_agent_from_scratch.py:157–188</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="row user"><span class="i">①</span><span class="r">第 1 次</span><span class="t">发送第 0–1 条 → 2 条消息</span></div>
+   <div class="row user"><span class="i">②</span><span class="r">第 2 次</span><span class="t">发送第 0–3 条 → 4 条（含整个 hello.py）</span></div>
+   <div class="row user"><span class="i">③</span><span class="r">第 3 次</span><span class="t">发送第 0–5 条 → 6 条</span></div>
+   <div class="row bad"><span class="i">…</span><span class="r">大项目</span><span class="t">读 20 个文件 → 每次调用都重发 20 个文件的全文</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">深入一层：代价在哪里？</span><h2>每多一步，下一次调用就要重发更多文字</h2>
+  <p class="key">模型没有记忆，对话列表就是它的全部记忆。</p>
+  <p>所以读过的文件越多，每次调用越长、越贵，最后会超出上下文窗口。</p>
+  <details class="more"><summary></summary><p>本课代码不做任何裁剪：列表只追加，不删除。课件的总结写「Good context leads to good code」。真实产品会压缩或删掉旧内容（补充）。这是后面讲上下文工程的起点。</p></details>
+  <div class="src extra">推论来自 :162 每次传入整个 conversation；课件第 53 页</div></div>
+</section>
+
+<section class="card full">
+  <div class="head-full"><span class="kicker">教学练习</span><h2>逐步追踪一次工具执行</h2></div>
+  <div class="stage"><div class="sim" data-sim='{&quot;flow&quot;: {&quot;nodes&quot;: [{&quot;id&quot;: &quot;user&quot;, &quot;x&quot;: 110, &quot;y&quot;: 70, &quot;t&quot;: &quot;你&quot;, &quot;c&quot;: &quot;blue&quot;}, {&quot;id&quot;: &quot;llm&quot;, &quot;x&quot;: 440, &quot;y&quot;: 70, &quot;t&quot;: &quot;大模型&quot;, &quot;c&quot;: &quot;amber&quot;}, {&quot;id&quot;: &quot;loop&quot;, &quot;x&quot;: 110, &quot;y&quot;: 300, &quot;t&quot;: &quot;内层循环&quot;}, {&quot;id&quot;: &quot;tool&quot;, &quot;x&quot;: 440, &quot;y&quot;: 300, &quot;t&quot;: &quot;工具&quot;, &quot;c&quot;: &quot;green&quot;}], &quot;edges&quot;: [{&quot;f&quot;: &quot;user&quot;, &quot;t&quot;: &quot;loop&quot;, &quot;l&quot;: &quot;任务&quot;}, {&quot;f&quot;: &quot;loop&quot;, &quot;t&quot;: &quot;llm&quot;, &quot;bend&quot;: -28}, {&quot;f&quot;: &quot;llm&quot;, &quot;t&quot;: &quot;loop&quot;, &quot;bend&quot;: -28}, {&quot;f&quot;: &quot;loop&quot;, &quot;t&quot;: &quot;tool&quot;, &quot;bend&quot;: -30}, {&quot;f&quot;: &quot;tool&quot;, &quot;t&quot;: &quot;loop&quot;, &quot;bend&quot;: -30}]}, &quot;steps&quot;: [{&quot;act&quot;: &quot;user&quot;, &quot;edge&quot;: &quot;user&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;user&quot;, &quot;t&quot;: &quot;把 hello.py 里的 Hello 改成 Hi&quot;}, &quot;say&quot;: &quot;外层循环读到输入，追加为第 1 条。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;loop&gt;llm&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;tool: read_file({\&quot;filename\&quot;:\&quot;hello.py\&quot;})&quot;}, &quot;say&quot;: &quot;把 2 条消息发给模型。模型回复一行工具请求。&quot;}, {&quot;act&quot;: &quot;tool&quot;, &quot;edge&quot;: &quot;loop&gt;tool&quot;, &quot;say&quot;: &quot;extract_tool_invocations 解析出 read_file 和参数。程序读文件。&quot;}, {&quot;act&quot;: &quot;loop&quot;, &quot;edge&quot;: &quot;tool&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;t&quot;: &quot;tool_result({\&quot;content\&quot;: \&quot;print(\\\&quot;Hello\\\&quot;)\&quot;})&quot;}, &quot;say&quot;: &quot;结果以 user 角色追加。没有 break，继续问模型。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;loop&gt;llm&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;tool: edit_file({\&quot;path\&quot;:\&quot;hello.py\&quot;,\&quot;old_str\&quot;:\&quot;Hello\&quot;,\&quot;new_str\&quot;:\&quot;Hi\&quot;})&quot;}, &quot;say&quot;: &quot;这次发送 4 条。模型看到了真实内容，请求修改。&quot;}, {&quot;act&quot;: &quot;loop&quot;, &quot;edge&quot;: &quot;tool&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;t&quot;: &quot;tool_result({\&quot;action\&quot;: \&quot;edited\&quot;})&quot;}, &quot;say&quot;: &quot;replace(old, new, 1) 只换第一处。结果追加。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;llm&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;已把 Hello 改成 Hi。&quot;}, &quot;say&quot;: &quot;解析结果为空列表，内层循环 break，回到外层等你输入。&quot;}], &quot;alt&quot;: {&quot;label&quot;: &quot;出错分支：模型没先读文件就改&quot;, &quot;steps&quot;: [{&quot;act&quot;: &quot;user&quot;, &quot;edge&quot;: &quot;user&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;user&quot;, &quot;t&quot;: &quot;把 hello.py 里的 Hello 改成 Hi&quot;}, &quot;say&quot;: &quot;同样的任务。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;loop&gt;llm&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;tool: edit_file({\&quot;path\&quot;:\&quot;hello.py\&quot;,\&quot;old_str\&quot;:\&quot;hello\&quot;,\&quot;new_str\&quot;:\&quot;Hi\&quot;})&quot;}, &quot;say&quot;: &quot;模型猜错了大小写。&quot;}, {&quot;act&quot;: &quot;tool&quot;, &quot;edge&quot;: &quot;loop&gt;tool&quot;, &quot;say&quot;: &quot;original.find(old_str) 返回 -1。工具不抛异常，返回一个字典。&quot;}, {&quot;act&quot;: &quot;loop&quot;, &quot;edge&quot;: &quot;tool&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;err&quot;, &quot;t&quot;: &quot;tool_result({\&quot;action\&quot;: \&quot;old_str not found\&quot;})&quot;}, &quot;say&quot;: &quot;错误被当成普通结果追加。程序没有崩溃。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;loop&gt;llm&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;tool: read_file({\&quot;filename\&quot;:\&quot;hello.py\&quot;})&quot;}, &quot;say&quot;: &quot;模型读到错误，改为先读文件。&quot;}, {&quot;act&quot;: &quot;loop&quot;, &quot;edge&quot;: &quot;tool&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;tool&quot;, &quot;t&quot;: &quot;tool_result({\&quot;content\&quot;: \&quot;print(\\\&quot;Hello\\\&quot;)\&quot;})&quot;}, &quot;say&quot;: &quot;拿到真实内容。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;loop&gt;llm&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;tool: edit_file({\&quot;path\&quot;:\&quot;hello.py\&quot;,\&quot;old_str\&quot;:\&quot;Hello\&quot;,\&quot;new_str\&quot;:\&quot;Hi\&quot;})&quot;}, &quot;say&quot;: &quot;这次 old_str 正确。&quot;}, {&quot;act&quot;: &quot;llm&quot;, &quot;edge&quot;: &quot;llm&gt;loop&quot;, &quot;msg&quot;: {&quot;r&quot;: &quot;asst&quot;, &quot;t&quot;: &quot;已修改。&quot;}, &quot;say&quot;: &quot;把错误写回对话，模型就能自己修正。&quot;}]}}'></div></div>
+<div class="src extra">教学示例；依据本页源码卡片。</div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="stack">
+   <div class="row result"><span class="i">:84</span><span class="r">可恢复</span><span class="t">old_str 找不到 → 返回 {"action": "old_str not found"}，模型可以重试</span></div>
+   <div class="row bad"><span class="i">:177</span><span class="r">崩溃</span><span class="t">模型写错工具名 → TOOL_REGISTRY[name] 抛 KeyError，整个程序退出</span></div>
+   <div class="row bad"><span class="i">:42</span><span class="r">崩溃</span><span class="t">读不存在的文件 → open() 抛 FileNotFoundError，没有 try</span></div>
+   <div class="row bad"><span class="i">:134</span><span class="r">静默</span><span class="t">JSON 写坏 → 这一行被跳过；全部跳过时，这条回复被当成最终答案</span></div>
+   <div class="row bad"><span class="i">:77</span><span class="r">危险</span><span class="t">old_str 为空 → 直接用 new_str 覆盖整个文件</span></div>
+  </div></div>
+  <div class="say"><span class="kicker">哪些情况会出错？</span><h2>只有一种错误回到了模型，其余会崩溃或被吞掉</h2>
+  <p class="key">错误写回对话，模型才能修正。</p>
+  <p>抛出的异常不会进入对话，程序直接退出。</p>
+  <details class="more"><summary></summary><p>改进方向（补充）：在执行工具外包一层 try，把异常文字写成 <code>tool_result</code>；工具名不存在时也返回错误说明；解析失败时告诉模型格式错了。这样每一种失败都变成模型能读到的信息。</p></details>
+  <div class="src official">coding_agent_from_scratch.py 行号见左图；改进方向为补充</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="a"><b>本课：文本协议</b>模型输出一行 <code>tool: NAME(JSON)</code>，程序自己解析</div><div class="b"><b>另一种：API 原生工具调用</b>把 JSON Schema 交给 API，返回结构化的调用对象</div></div>
+   <div class="pair"><div class="a"><b>好处</b>任何能输出文字的模型都能用；每一步都看得见，适合教学</div><div class="b"><b>代价</b>格式全靠提示词约束；模型写错 JSON 就被静默跳过</div></div>
+   <div class="pair"><div class="a"><b>本课：只有 3 个工具</b>读、列、改</div><div class="b"><b>代价</b>不能运行测试或命令；改完不知道对不对</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">为什么这样设计？</span><h2>本课用最少的零件，换来每一步都看得见</h2>
+  <p class="key">课件的立场：先理解智能体怎么造出来，才能用好它。</p>
+  <p>文本协议和 3 个工具是为了教学而简化，不是生产做法。</p>
+  <details class="more"><summary></summary><p>官方理由只有课件第 106 页：「要理解怎么用好编程智能体，先要理解它怎么造出来。」左边的好处和代价是根据代码的推断，标为补充。</p></details>
+  <div class="src extra">课件第 106、116–122 页；取舍分析为补充</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><svg class="flow" data-act="perm" data-edge="loop>perm" data-flow='{&quot;nodes&quot;: [{&quot;id&quot;: &quot;llm&quot;, &quot;x&quot;: 130, &quot;y&quot;: 90, &quot;t&quot;: &quot;模型&quot;, &quot;s&quot;: &quot;结构化工具调用&quot;, &quot;c&quot;: &quot;amber&quot;}, {&quot;id&quot;: &quot;loop&quot;, &quot;x&quot;: 330, &quot;y&quot;: 210, &quot;t&quot;: &quot;循环&quot;, &quot;s&quot;: &quot;和本课相同&quot;}, {&quot;id&quot;: &quot;perm&quot;, &quot;x&quot;: 550, &quot;y&quot;: 90, &quot;t&quot;: &quot;权限确认&quot;, &quot;s&quot;: &quot;改文件/跑命令前问你&quot;, &quot;c&quot;: &quot;blue&quot;}, {&quot;id&quot;: &quot;bash&quot;, &quot;x&quot;: 550, &quot;y&quot;: 330, &quot;t&quot;: &quot;更多工具&quot;, &quot;s&quot;: &quot;终端命令、搜索&quot;, &quot;c&quot;: &quot;green&quot;}, {&quot;id&quot;: &quot;ctx&quot;, &quot;x&quot;: 130, &quot;y&quot;: 330, &quot;t&quot;: &quot;上下文管理&quot;, &quot;s&quot;: &quot;压缩旧消息&quot;}], &quot;edges&quot;: [{&quot;f&quot;: &quot;llm&quot;, &quot;t&quot;: &quot;loop&quot;}, {&quot;f&quot;: &quot;loop&quot;, &quot;t&quot;: &quot;perm&quot;}, {&quot;f&quot;: &quot;loop&quot;, &quot;t&quot;: &quot;bash&quot;}, {&quot;f&quot;: &quot;ctx&quot;, &quot;t&quot;: &quot;loop&quot;}]}'></svg></div>
+  <div class="say"><span class="kicker">深入一层：真实产品多了什么？</span><h2>循环不变，变的是循环外面的零件</h2>
+  <p class="key">真实产品用 API 原生工具调用，执行前先请求你的许可。</p>
+  <p>它们还会压缩旧消息，防止对话列表无限变长。</p>
+  <details class="more"><summary></summary><p>Claude Code 在修改文件和运行命令前请求许可，这是公开的产品行为。具体的压缩算法各家不同，这里不展开，标未确认。</p></details>
+  <div class="src extra">补充，非本课官方内容</div></div>
+</section>
+
+<section class="card">
+  <div class="stage"><div class="pairs">
+   <div class="pair"><div class="no"><b>误解</b>模型调用了工具</div><div class="yes"><b>实际</b>模型只输出一行文字，程序解析后执行</div></div>
+   <div class="pair"><div class="no"><b>误解</b>模型记得上一步读过的文件</div><div class="yes"><b>实际</b>文件内容在对话列表里，每次都重发</div></div>
+   <div class="pair"><div class="no"><b>误解</b>工具出错，智能体就会停下</div><div class="yes"><b>实际</b>写回对话的错误能让它自己修正；没写回的异常才会让程序崩溃</div></div>
+  </div></div>
+  <div class="say"><span class="kicker">常见误区</span><h2>三个说法听起来对，其实不对</h2>
+  <p>每一条都能在前面的源码卡片里找到依据。</p>
+  <div class="src extra">基于 coding_agent_from_scratch.py 整理</div></div>
+</section>
+
+<section class="card full">
+  <div class="head-full"><span class="kicker">教学练习</span><h2>换个场景检查理解</h2></div>
+  <div class="stage"><div class="quiz" data-quiz='[{&quot;q&quot;: &quot;模型回复：「我来读文件 tool: read_file({\&quot;filename\&quot;:\&quot;a.py\&quot;})」，tool: 不在行首。会发生什么？&quot;, &quot;opts&quot;: [&quot;这一行被跳过，回复被当成最终答案，内层循环结束&quot;, &quot;正常执行 read_file&quot;, &quot;程序抛出异常退出&quot;], &quot;a&quot;: 0, &quot;why&quot;: &quot;parser 先 strip，再要求行以 tool: 开头。不满足就 continue，最后返回空列表。&quot;, &quot;back&quot;: 5}, {&quot;q&quot;: &quot;模型请求 tool: run_tests({})。会怎样？&quot;, &quot;opts&quot;: [&quot;返回错误，模型换个工具&quot;, &quot;TOOL_REGISTRY[name] 抛 KeyError，整个程序退出&quot;, &quot;被静默跳过&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;解析成功，但注册表里没有这个名字，第 177 行没有保护。&quot;, &quot;back&quot;: 10}, {&quot;q&quot;: &quot;第 3 次调用模型时，发送了几条消息（按第 7 张卡片的运行）？&quot;, &quot;opts&quot;: [&quot;1 条：只发最新一条&quot;, &quot;3 条：只发工具结果&quot;, &quot;6 条：第 0–5 条全部&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;execute_llm_call(conversation) 每次传入整个列表。&quot;, &quot;back&quot;: 8}, {&quot;q&quot;: &quot;为什么工具结果用 user 角色追加？&quot;, &quot;opts&quot;: [&quot;因为本课用文本协议，没有专门的工具结果角色&quot;, &quot;因为 user 角色更便宜&quot;, &quot;因为模型只读 user 消息&quot;], &quot;a&quot;: 0, &quot;why&quot;: &quot;不用 API 原生工具调用，结果只能作为普通消息；系统提示词告诉模型看到 tool_result 就继续。&quot;, &quot;back&quot;: 6}, {&quot;q&quot;: &quot;想让读不存在的文件时智能体能自己恢复，最小改动是？&quot;, &quot;opts&quot;: [&quot;给模型更长的提示词&quot;, &quot;执行工具时包 try，把异常文字写成 tool_result 追加&quot;, &quot;去掉 read_file&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;错误写回对话，模型才能读到并修正。&quot;, &quot;back&quot;: 10}]'></div></div>
+<div class="src extra">教学示例；依据本页源码卡片。</div>
+</section>
